@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@theme {
+  --color-surface-1: #1a1a1f; 
+  --color-surface-2: #252530; 
+  --color-surface-3: #2f2f3a;
+
+  --color-accent:   #ffd60a; 
+  --color-accent-2: #ffea70;
+}
+
+:root { color-scheme: dark; }
+html, body, #svelte { height: 100%; }
+
+body {
+  background: linear-gradient(135deg, #1a1a1f 0%, #151519 50%, #0f0f12 100%);
+  color: white;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: url('/honey-comb.png') repeat center;
+  background-size: 800px; 
+  opacity: 0.06;
+  filter: blur(1px);
+  z-index: -1;
+}
+
+@keyframes neon-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 6px rgba(255,214,10,.9)) drop-shadow(0 0 18px rgba(255,214,10,.45));
+  }
+  50% {
+    filter: drop-shadow(0 0 12px rgba(255,214,10,1)) drop-shadow(0 0 30px rgba(255,214,10,.6));
+  }
+}
+.logo-glow { animation: neon-pulse 3s ease-in-out infinite; }
+
+:global(.uplot){ background: var(--color-surface-2); border-radius: 1rem; }
+:global(.uplot .u-axis text){ fill:#c8c8cf !important; }
+:global(.uplot .u-grid line){ stroke:#2a2b30 !important; }

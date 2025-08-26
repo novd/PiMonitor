@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - web
+      - api
+    networks:
+      - app-network
+
+  web:
+    build:
+      context: ../web
+      dockerfile: Dockerfile
+    expose:
+      - "3000"
+    environment:
+      - NODE_ENV=production
+    networks:
+      - app-network
+
+  api:
+    build:
+      context: ../api
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    pid: "host"              
+    volumes:
+      - /sys:/sys:ro         
+      - ./data/history:/data/history  
+      - /var/run/docker.sock:/var/run/docker.sock 
+    restart: unless-stopped
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - TZ=Europe/Warsaw
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

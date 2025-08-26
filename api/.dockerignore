@@ -1,0 +1,37 @@
+# build artifacts
+**/bin/
+**/obj/
+**/out/
+**/publish/
+
+# user-specific
+*.user
+*.suo
+*.swp
+*.csproj.user
+*.DotSettings.user
+.vscode/
+.vs/
+
+# test projects
+**/tests/
+**/*.Tests/
+**/*.UnitTests/
+**/*.IntegrationTests/
+
+# git
+.git/
+.gitignore
+.gitattributes
+
+# docker
+docker-compose.override.yml
+*.dockerfile
+
+# misc
+*.log
+*.db
+*.sqlite
+*.mdf
+*.ldf
+Thumbs.db
