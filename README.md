@@ -15,5 +15,5 @@ Real-time system monitoring dashboard for Raspberry Pi. Displays CPU usage, memo
 
 ```bash
 cd infra
-docker-compose up -d
+docker compose up -d
 ```

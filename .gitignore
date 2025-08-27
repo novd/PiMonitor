@@ -18,6 +18,7 @@ build/
 bld/
 [Bb]in/
 [Oo]bj/
+api/bin/
 
 # .NET Core
 project.lock.json
