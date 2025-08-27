@@ -1,8 +1,8 @@
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 
-#ARG RID=linux-arm64 
-ARG RID=linux-x64  
+ARG RID=linux-arm64 
+# ARG RID=linux-x64  
 COPY ./PiMonitor.Api.csproj ./
 RUN dotnet restore ./PiMonitor.Api.csproj -r $RID
 
