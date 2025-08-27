@@ -1,12 +1,13 @@
 using PiMonitor.Api.src.Api.Composition;
 using PiMonitor.Api.src.Features.GetLive;
+using PiMonitor.Api.src.Features.GetStaticMetrics;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.UseKestrel(o =>
 {
     o.AddServerHeader = false;
-    o.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(30); // d³ugie SSE
+    o.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(30); // dï¿½ugie SSE
 });
 
 builder.Services.AddCors(options =>
@@ -27,5 +28,6 @@ app.UseMinimalProblemDetails(app.Environment.IsDevelopment());
 
 app.MapGet("/api/health", () => Results.Ok("healthy")).ExcludeFromDescription();
 app.MapGetLive();
+app.MapGetStaticMetrics();
 
 app.Run();

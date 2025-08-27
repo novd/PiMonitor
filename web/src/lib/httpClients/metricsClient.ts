@@ -1,5 +1,5 @@
-import type { LiveSample } from '$lib/types';
-import { LIVE_ENDPOINT } from '$lib/config';
+import type { LiveSample, StaticMetrics } from '$lib/types';
+import { LIVE_METRICS_ENDPOINT, STATIC_METRICS_ENDPOINT } from '$lib/config';
 
 type Handlers = {
     onData: (m: LiveSample) => void;
@@ -27,7 +27,7 @@ export function startLiveStream({ onData, onStatus }: Handlers) {
         if (stopped) return;
         notify('connecting');
 
-        es = new EventSource(LIVE_ENDPOINT);
+        es = new EventSource(LIVE_METRICS_ENDPOINT);
         es.onopen = () => { attempt = 0; notify('open'); };
 
         es.onmessage = handle;
@@ -51,4 +51,18 @@ export function startLiveStream({ onData, onStatus }: Handlers) {
     return {
         stop() { stopped = true; es?.close(); notify('closed'); }
     };
+}
+
+export async function fetchStaticMetrics(): Promise<StaticMetrics | null> {
+    try {
+        const response = await fetch(STATIC_METRICS_ENDPOINT);
+        if (!response.ok) {
+            console.error('Failed to fetch static metrics:', response.status);
+            return null;
+        }
+        return await response.json();
+    } catch (error) {
+        console.error('Error fetching static metrics:', error);
+        return null;
+    }
 }

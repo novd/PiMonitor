@@ -1,4 +1,4 @@
-﻿namespace PiMonitor.Api.src.Features.GetLive.Infrastructure.PiHost;
+﻿namespace PiMonitor.Api.src.Common.Infrastructure.HostMetrics.PiHost;
 
 internal sealed record CpuTimes(double User, double Nice, double System, double Idle, double Iowait, double Irq, double SoftIrq)
 {

@@ -14,9 +14,7 @@ public sealed record LiveSample(
     double RamUsedMb,
     double RamTotalMb,
     double RamUsedPercent,
-    double? CpuTempCelsius,
-    double? GpuTempCelsius,
-    double? SocTempCelsius);
+    double? CpuTempCelsius);
 
 internal static class LiveSse
 {

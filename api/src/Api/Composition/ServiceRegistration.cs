@@ -1,8 +1,7 @@
 ﻿using PiMonitor.Api.src.Features.GetLive;
-using PiMonitor.Api.src.Features.GetLive.Infrastructure;
-using PiMonitor.Api.src.Features.GetLive.Infrastructure.PiHost;
-using PiMonitor.Api.src.Features.GetLive.Infrastructure.WinHost;
-using System.Runtime.InteropServices;
+using PiMonitor.Api.src.Features.GetStaticMetrics;
+using PiMonitor.Api.src.Common.Infrastructure.HostMetrics;
+using PiMonitor.Api.src.Common.Infrastructure.HostMetrics.PiHost;
 
 namespace PiMonitor.Api.src.Api.Composition
 {
@@ -10,11 +9,7 @@ namespace PiMonitor.Api.src.Api.Composition
     {
         public static IServiceCollection AddLiveMetrics(this IServiceCollection services, IHostEnvironment env)
         {
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-            {
-                services.AddSingleton<IHostMetricsProvider, WindowsHostMetricsProvider>();
-            }
-            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+            if (env.IsProduction())
             {
                 services.AddSingleton<IHostMetricsProvider, PiHostMetricsProvider>();
             }
@@ -24,6 +19,7 @@ namespace PiMonitor.Api.src.Api.Composition
             }
 
             services.AddSingleton<GetLiveUseCase>();
+            services.AddSingleton<GetStaticMetricsUseCase>();
             return services;
         }
     }

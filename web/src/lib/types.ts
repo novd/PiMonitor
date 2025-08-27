@@ -5,6 +5,10 @@ export type LiveSample = {
     ramTotalMb: number;
     ramUsedPercent: number;
     cpuTempCelsius?: number;
-    gpuTempCelsius?: number;
-    socTempCelsius?: number;
+}
+
+export type StaticMetrics = {
+    uptime: string;
+    diskUsedGb: number;
+    diskTotalGb: number;
 }

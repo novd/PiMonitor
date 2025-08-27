@@ -1,7 +1,7 @@
 ﻿using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace PiMonitor.Api.src.Features.GetLive.Infrastructure.PiHost;
+namespace PiMonitor.Api.src.Common.Infrastructure.HostMetrics.PiHost;
 
 internal sealed class ProcFsReader
 {
@@ -48,26 +48,6 @@ internal sealed class ProcFsReader
         return null;
     }
 
-    public async Task<double?> TryReadGpuTempCAsync(CancellationToken ct)
-    {
-        const string vcgencmd = "/usr/bin/vcgencmd";
-        if (File.Exists(vcgencmd))
-        {
-            try
-            {
-                var psi = new System.Diagnostics.ProcessStartInfo(vcgencmd, "measure_temp")
-                { RedirectStandardOutput = true };
-                using var p = System.Diagnostics.Process.Start(psi)!;
-                var output = await p.StandardOutput.ReadToEndAsync(ct);
-                await p.WaitForExitAsync(ct);
-                var m = Regex.Match(output, @"temp=(?<v>[\d\.]+)");
-                if (m.Success && double.TryParse(m.Groups["v"].Value, NumberStyles.Any, CultureInfo.InvariantCulture, out var v))
-                    return v;
-            }
-            catch { }
-        }
-        return await TryReadTempCAsync("/sys/class/thermal/thermal_zone1/temp", ct);
-    }
 
     private static async Task<string> ReadFirstLineAsync(string path, CancellationToken ct)
     {

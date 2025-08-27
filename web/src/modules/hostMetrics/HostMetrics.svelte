@@ -3,14 +3,15 @@
 	import StatCard from '$components/StatCard.svelte';
 	import UPlot from '$components/UPlot.svelte';
 	import type uPlot from 'uplot';
-	import { startLiveStream } from './liveClient';
-	import type { LiveSample } from '$lib/types';
+	import { startLiveStream, fetchStaticMetrics } from '$lib/httpClients/metricsClient';
+	import type { LiveSample, StaticMetrics } from '$lib/types';
 	import { onMount, onDestroy } from 'svelte';
 
 	let cpu = 0,
 		ram = 0,
-		temperature = 0,
-		disk = 0;
+		temperature = 0;
+	let diskUsed = 0,
+		diskTotal = 0;
 	let uptime = '-';
 	let status: 'connecting' | 'open' | 'closed' | 'error' | 'fallback' = 'connecting';
 
@@ -63,9 +64,9 @@
 	}
 
 	function apply(m: LiveSample) {
-		cpu = Math.round(m.cpuTotal);
-		ram = Math.round(m.ramUsedPercent);
-		temperature = Math.round(m.cpuTempCelsius || 0);
+		cpu = Math.round(m.cpuTotal * 10) / 10;
+		ram = Math.round(m.ramUsedPercent * 10) / 10;
+		temperature = Math.round((m.cpuTempCelsius || 0) * 10) / 10;
 
 		xs.push(toSec(m.timestamp));
 		ysCpu.push(cpu);
@@ -76,11 +77,45 @@
 		chartCpu?.setData([xs, ysCpu]);
 	}
 
+	function formatUptime(uptimeString: string): string {
+		try {
+			// Parse TimeSpan format "2.18:07:12.3022068" = 2 days, 18 hours, 7 minutes, 12 seconds
+			const parts = uptimeString.split('.');
+			const days = parseInt(parts[0]);
+			const [hours, minutes] = parts[1].split(':').map(Number);
+			
+			if (days > 0) {
+				return `${days}d ${hours}h ${minutes}m`;
+			} else if (hours > 0) {
+				return `${hours}h ${minutes}m`;
+			} else {
+				return `${minutes}m`;
+			}
+		} catch {
+			return uptimeString;
+		}
+	}
+
+	async function loadStaticMetrics() {
+		const metrics = await fetchStaticMetrics();
+		if (metrics) {
+			diskUsed = Math.round(metrics.diskUsedGb * 10) / 10;
+			diskTotal = Math.round(metrics.diskTotalGb * 10) / 10;
+			uptime = formatUptime(metrics.uptime);
+		}
+	}
+
 	onMount(() => {
 		ctrl = startLiveStream({
 			onData: apply,
 			onStatus: (s) => (status = s)
 		});
+		
+		loadStaticMetrics();
+		// Refresh static metrics every 30 seconds
+		const interval = setInterval(loadStaticMetrics, 30000);
+		
+		return () => clearInterval(interval);
 	});
 
 	onDestroy(() => ctrl?.stop());
@@ -90,7 +125,7 @@
 	<StatCard label="CPU" value={`${cpu}%`} icon="/icons/cpu.svg" />
 	<StatCard label="RAM" value={`${ram}%`} icon="/icons/ram-memory.svg" />
 	<StatCard label="Temp" value={`${temperature}°C`} icon="/icons/temperature.svg" />
-	<StatCard label="Disk" value={`${disk}%`} icon="/icons/disk.svg" />
+	<StatCard label="Disk" value={`${Math.floor((diskUsed/diskTotal) * 100)}%`} sub={`${diskUsed}/${diskTotal} GB`} icon="/icons/disk.svg" />
 	<StatCard label="Uptime" value={uptime} sub={`status: ${status}`} icon="/icons/time.svg" />
 </div>
 

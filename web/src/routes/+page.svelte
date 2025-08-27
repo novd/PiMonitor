@@ -1,5 +1,5 @@
 <script lang="ts">
-  import LivePage from '$modules/liveMetrics/LivePage.svelte';
+  import HostMetrics from '$modules/hostMetrics/HostMetrics.svelte';
 </script>
 
-<LivePage />
+<HostMetrics />

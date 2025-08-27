@@ -8,4 +8,5 @@ function ensureBase(url: string | undefined) {
 
 export const API_BASE = ensureBase(PUBLIC_API_BASE);
 
-export const LIVE_ENDPOINT = `${API_BASE}api/live`;
+export const LIVE_METRICS_ENDPOINT = `${API_BASE}api/live`;
+export const STATIC_METRICS_ENDPOINT = `${API_BASE}api/static-metrics`;

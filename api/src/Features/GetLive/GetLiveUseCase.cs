@@ -1,4 +1,4 @@
-﻿using PiMonitor.Api.src.Features.GetLive.Infrastructure;
+﻿using PiMonitor.Api.src.Common.Infrastructure.HostMetrics;
 
 namespace PiMonitor.Api.src.Features.GetLive;
 public sealed class GetLiveUseCase(IHostMetricsProvider metrics)
@@ -10,7 +10,7 @@ public sealed class GetLiveUseCase(IHostMetricsProvider metrics)
         var interval = request.Interval is { } i && i >= TimeSpan.FromMilliseconds(200)
             ? i : TimeSpan.FromSeconds(1);
 
-        yield return await metrics.GetSnapshotAsync(request.IncludeIdleBreakdown, ct);
+        yield return MapToLiveSample(await metrics.GetLiveMetricsAsync(request.IncludeIdleBreakdown, ct));
 
         while (ct.IsCancellationRequested == false)
         {
@@ -23,7 +23,15 @@ public sealed class GetLiveUseCase(IHostMetricsProvider metrics)
                 yield break;
             }
 
-            yield return await metrics.GetSnapshotAsync(request.IncludeIdleBreakdown, ct);
+            yield return MapToLiveSample(await metrics.GetLiveMetricsAsync(request.IncludeIdleBreakdown, ct));
         }
     }
+
+    private static LiveSample MapToLiveSample(LiveMetrics metrics) => new(
+        Timestamp: metrics.Timestamp,
+        CpuTotal: metrics.CpuTotal,
+        RamUsedMb: metrics.RamUsedMb,
+        RamTotalMb: metrics.RamTotalMb,
+        RamUsedPercent: metrics.RamUsedPercent,
+        CpuTempCelsius: metrics.CpuTempCelsius);
 }
