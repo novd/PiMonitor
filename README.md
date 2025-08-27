@@ -8,7 +8,7 @@ Real-time system monitoring dashboard for Raspberry Pi. Displays CPU usage, memo
 ## Tech Stack
 
 - **Frontend**: Svelte 5 + SvelteKit + TailwindCSS + uPlot
-- **Backend**: .NET 9 + ARM64 optimized
+- **Backend**: .NET 9 
 - **Infrastructure**: Docker + nginx reverse proxy
 
 ## Run
