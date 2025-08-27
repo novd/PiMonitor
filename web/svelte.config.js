@@ -7,7 +7,11 @@ const config = {
 	// for more information about preprocessors
 	preprocess: vitePreprocess(),
 	kit: {
-    adapter: adapter(),
+    adapter: adapter({
+      fallback: 'index.html', 
+      strict: false
+    }),
+    prerender: { entries: [] },
     alias: {
       $lib: 'src/lib',
       $components: 'src/components',

@@ -1,24 +1,14 @@
-FROM node:18-alpine AS build
-
+# --- build ---
+FROM node:20-alpine AS build
 WORKDIR /app
-
+RUN apk add --no-cache python3 make g++ libc6-compat
 COPY package*.json ./
 RUN npm ci
-
 COPY . .
-RUN npm run build
+ENV PUBLIC_API_BASE=/api
+RUN npm run build && test -f build/index.html
 
-FROM node:18-alpine AS runtime
-
-WORKDIR /app
-
-COPY --from=build /app/build ./build
-COPY --from=build /app/package*.json ./
-
-RUN npm ci --only=production && npm cache clean --force
-
-EXPOSE 3000
-
-ENV NODE_ENV=production
-
-CMD ["node", "build"]
+# --- artifact: tylko pliki wynikowe, zero nginx ---
+FROM busybox AS artifact
+COPY --from=build /app/build /artifact
+# brak CMD – to tylko „pudełko” z plikami

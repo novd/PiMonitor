@@ -64,7 +64,7 @@
 
 	function apply(m: LiveSample) {
 		cpu = Math.round(m.cpuTotal);
-		ram = Math.round(m.ramTotalMb);
+		ram = Math.round(m.ramUsedPercent);
 		temperature = Math.round(m.cpuTempCelsius || 0);
 
 		xs.push(toSec(m.timestamp));

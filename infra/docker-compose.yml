@@ -1,47 +1,53 @@
-version: '3.8'
+name: pi-monitor           
 
 services:
-  nginx:
-    image: nginx:alpine
-    ports:
-      - "80:80"
+  api:
+    pid: "host"                      
+    read_only: true  
+    build:
+      context: ../api
+      args:
+        RID: linux-x64 #linux-arm64    #linux-x64
+    platform: linux/amd64 #linux/arm64   #linux/amd64
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - TZ=Europe/Warsaw
     volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf:ro
-    depends_on:
-      - web
-      - api
-    networks:
-      - app-network
+      - /sys:/sys:ro                 
+      - /sys/fs/cgroup:/sys/fs/cgroup:ro   
+      - /var/run/docker.sock:/var/run/docker.sock:ro  
+      - /dev:/dev:ro  
+    security_opt:
+      - no-new-privileges:true                  
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/api/health"]
+      interval: 10s
+      timeout: 2s
+      retries: 6
+    restart: unless-stopped
+    networks: [app]
 
   web:
     build:
       context: ../web
-      dockerfile: Dockerfile
-    expose:
-      - "3000"
-    environment:
-      - NODE_ENV=production
-    networks:
-      - app-network
-
-  api:
-    build:
-      context: ../api
-      dockerfile: Dockerfile
-    ports:
-      - "8080:8080"
-    pid: "host"              
+      target: artifact
     volumes:
-      - /sys:/sys:ro         
-      - ./data/history:/data/history  
-      - /var/run/docker.sock:/var/run/docker.sock 
-    restart: unless-stopped
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Production
-      - TZ=Europe/Warsaw
-    networks:
-      - app-network
+      - web_build:/out
+    command: ["/bin/sh","-lc","cp -r /artifact/* /out/"]
 
+  nginx:
+    image: nginx:alpine
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - web_build:/usr/share/nginx/html:ro 
+    depends_on:
+      - web
+      - api
+    ports: ["80:80"]
+    networks: [app]
+
+volumes:
+  web_build:
+  
 networks:
-  app-network:
-    driver: bridge
+  app: { driver: bridge }
